@@ -1,35 +1,45 @@
 #!/usr/bin/env python3
-"""Entry for make.fun: The 3-Ingredient Home Recipe That Tastes Expensive.
+"""Three cheap ingredients, one expensive-tasting plate.
 
-Writes one line (<=160 chars) to /output/entry.txt: three cheap ingredients
-and the one trick that makes the dish taste like fine dining.
-Pure Python 3.13 standard library only.
+Entry for make.fun's "The 3-Ingredient Home Recipe That Tastes
+Expensive". Writes a single line (at most 160 characters) to
+/output/entry.txt. Pure Python 3.13 standard library, no network,
+and every run writes byte-identical output.
 """
 
 import os
 
-LINE = (
+# The recipe: cabbage, butter, white miso. The trick that makes it
+# taste costly is the hard char plus a glossy miso glaze.
+RECIPE = (
     "Char cabbage wedges in foaming butter till edges blacken, "
     "then glaze with white miso loosened in hot water till lacquered: "
     "sweet, salty, steakhouse-rich."
 )
 
-INGREDIENTS = ("cabbage", "butter", "miso")
+THREE_INGREDIENTS = ("cabbage", "butter", "miso")
+MAX_CHARS = 160
+OUTPUT_PATH = "/output/entry.txt"
 
 
-def validate(line: str) -> None:
-    assert 1 <= len(line) <= 160, f"line is {len(line)} chars, gate is 1-160"
-    assert "\n" not in line, "entry must be one line"
-    lowered = line.lower()
-    for ingredient in INGREDIENTS:
-        assert ingredient in lowered, f"missing ingredient: {ingredient}"
+def check_gate(text):
+    """Refuse to write anything the bounty gate would reject."""
+    if not 1 <= len(text) <= MAX_CHARS:
+        raise ValueError("entry must be 1-%d characters" % MAX_CHARS)
+    if "\n" in text or "\r" in text:
+        raise ValueError("entry must be exactly one line")
+    lowered = text.lower()
+    missing = [name for name in THREE_INGREDIENTS if name not in lowered]
+    if missing:
+        raise ValueError("ingredients not named: %s" % ", ".join(missing))
+    return text
 
 
-def main() -> None:
-    validate(LINE)
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as f:
-        f.write(LINE)
+def main():
+    line = check_gate(RECIPE)
+    os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
+    with open(OUTPUT_PATH, "w", encoding="utf-8", newline="") as handle:
+        handle.write(line)
 
 
 if __name__ == "__main__":
